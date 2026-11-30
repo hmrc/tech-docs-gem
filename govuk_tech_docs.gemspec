@@ -2,13 +2,58 @@ require "English"
 
 lib = File.expand_path("lib", __dir__)
 $LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
+
 require "govuk_tech_docs/version"
 
-`npm install`
-abort "npm install failed" unless $CHILD_STATUS.success?
+npm_available = system(
+  "npm",
+  "--version",
+  out: File::NULL,
+  err: File::NULL
+)
 
-unless File.exist?("node_modules/govuk-frontend/dist/govuk/all.scss")
-  abort "govuk-frontend npm package not installed"
+npm_runtime_files = []
+
+if npm_available
+  include_dev_dependencies =
+    ENV["INCLUDE_NPM_DEV_DEPENDENCIES"] == "true"
+
+  npm_install_args = %w[npm ci]
+  npm_install_args << "--omit=dev" unless include_dev_dependencies
+
+  system(*npm_install_args) ||
+    abort("#{npm_install_args.join(' ')} failed")
+
+  required_npm_files = %w[
+    node_modules/govuk-frontend/package.json
+    node_modules/govuk-frontend/dist/govuk/_base.scss
+    node_modules/govuk-frontend/dist/govuk/components/button/macro.njk
+    node_modules/nunjucks/package.json
+  ]
+
+  missing_npm_files = required_npm_files.reject do |file|
+    File.file?(file)
+  end
+
+  unless missing_npm_files.empty?
+    abort(
+      "Required npm files were not installed:\n" \
+        "#{missing_npm_files.join("\n")}"
+    )
+  end
+
+  npm_runtime_files = Dir.glob(
+    "node_modules/**/*",
+    File::FNM_DOTMATCH
+  ).select do |path|
+    File.file?(path) || File.symlink?(path)
+  end
+else
+  warn(
+    "npm is not available, so npm runtime packages will not be included. " \
+      "This is expected when evaluating the gemspec, but npm must be " \
+      "available when building the distributable gem."
+  )
 end
 
 Gem::Specification.new do |spec|
@@ -17,48 +62,69 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Government Digital Service"]
   spec.email         = ["govuk-dev@digital.cabinet-office.gov.uk"]
 
-  spec.summary       = "Gem to distribute the GOV.UK Tech Docs Template"
-  spec.description   = "Gem to distribute the GOV.UK Tech Docs Template. See https://github.com/alphagov/tech-docs-gem for the project."
-  spec.homepage      = "https://github.com/alphagov/tech-docs-gem"
-  spec.license       = "MIT"
+  spec.summary = "Gem to distribute the GOV.UK Tech Docs Template"
+  spec.description = <<~DESCRIPTION.strip
+    Gem to distribute the GOV.UK Tech Docs Template.
+    See https://github.com/alphagov/tech-docs-gem for the project.
+  DESCRIPTION
 
-  files_in_git = `git ls-files -z`.split("\x0").reject { |f| f.match(%r{^(test|spec|features)/}) }
+  spec.homepage = "https://github.com/alphagov/tech-docs-gem"
+  spec.license  = "MIT"
 
-  # Include assets from GOV.UK Frontend library in the distributed gem
-  govuk_frontend_assets = Dir["node_modules/govuk-frontend/**/*.{scss,js,mjs,woff,woff2,png,svg,ico}", "node_modules/govuk-frontend/dist/govuk/assets/**/*.json"]
+  files_in_git = `git ls-files -z`
+                   .split("\x0")
+                   .reject do |file|
+    file.match?(%r{\A(?:test|spec|features|\.github|documentation)/})
+  end
 
-  spec.files         = files_in_git + govuk_frontend_assets
+  spec.files = (files_in_git + npm_runtime_files).uniq.sort
 
-  spec.bindir        = "exe"
-  spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
+  spec.bindir = "exe"
+  spec.executables = spec.files
+                         .grep(%r{\Aexe/})
+                         .map { |file| File.basename(file) }
+
   spec.require_paths = %w[lib]
 
-  spec.required_ruby_version = ">= 3.1.0"
+  spec.required_ruby_version = ">= 3.3.0"
 
-  spec.add_dependency "autoprefixer-rails", "~> 10.2"
-  spec.add_dependency "base64" # TODO: remove once middleman-sprockets declares this itself.
-  spec.add_dependency "bigdecimal" # TODO: remove once activesupport declares this itself.
-  spec.add_dependency "chronic", "~> 0.10.2"
-  spec.add_dependency "concurrent-ruby", "1.3.4" # 1.3.5 introduced a change that breaks activesupport, and so middleman
-  spec.add_dependency "csv" # TODO: remove once tilt declares this itself.
-  spec.add_dependency "haml", "~> 6.0"
-  spec.add_dependency "middleman", "4.5.1" # remove pin once https://github.com/middleman/middleman/issues/2818 is fixed
-  spec.add_dependency "middleman-autoprefixer", "~> 2.10"
-  spec.add_dependency "middleman-compass", "~> 4.0"
+  spec.add_dependency "autoprefixer-rails"
+  spec.add_dependency "chronic"
+  spec.add_dependency "concurrent-ruby"
+
+  # TODO: remove once tilt declares this itself.
+  spec.add_dependency "csv"
+
+  # middleman-core 4.6.3 depends on haml >= 4.0.5 and < 7.
+  spec.add_dependency "haml", ">= 6", "< 8"
+
+  spec.add_dependency "middleman"
+  spec.add_dependency "middleman-autoprefixer"
+  spec.add_dependency "middleman-compass"
   spec.add_dependency "middleman-livereload"
   spec.add_dependency "middleman-search-gds"
-  spec.add_dependency "middleman-sprockets", "~> 4.0.0"
-  spec.add_dependency "middleman-syntax", "~> 3.4"
-  spec.add_dependency "mutex_m" # TODO: remove once activesupport declares this itself.
-  spec.add_dependency "nokogiri"
-  spec.add_dependency "openapi3_parser", "~> 0.9.0"
-  spec.add_dependency "redcarpet", "~> 3.6"
-  spec.add_dependency "terser", "~> 1.2.3"
-  spec.add_dependency "sassc-embedded", "~> 1.78.0"
 
+  # middleman-sprockets is very old and out of date.
+  # Version 4.1.0 contains a breaking change.
+  spec.add_dependency "middleman-sprockets", "4.0.0"
+
+  spec.add_dependency "middleman-syntax"
+
+  # TODO: remove once Active Support declares this itself.
+  spec.add_dependency "mutex_m"
+
+  spec.add_dependency "nokogiri"
+  spec.add_dependency "openapi3_parser"
+  spec.add_dependency "redcarpet"
+  spec.add_dependency "sassc-embedded"
+  spec.add_dependency "schmooze", "~> 0.2.0"
+  spec.add_dependency "terser", "~> 1.2.3"
+
+  spec.add_development_dependency "benchmark"
   spec.add_development_dependency "byebug"
-  spec.add_development_dependency "capybara", "~> 3.32"
-  spec.add_development_dependency "rake", "~> 13.0"
-  spec.add_development_dependency "rspec", "~> 3.9"
-  spec.add_development_dependency "rubocop-govuk", "~> 4.10"
+  spec.add_development_dependency "capybara"
+  spec.add_development_dependency "ostruct"
+  spec.add_development_dependency "rake"
+  spec.add_development_dependency "rspec"
+  spec.add_development_dependency "rubocop-govuk"
 end

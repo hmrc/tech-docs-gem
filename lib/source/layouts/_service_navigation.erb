@@ -1,0 +1,24 @@
+<%
+
+  navigation = []
+  config[:tech_docs][:header_links].each do |title, path|
+    url = get_path_to_resource config, path, current_page
+    navigation.append << {
+      href: url,
+      text: title,
+      active: active_page(path)
+    }
+  end
+
+%>
+
+
+<%=
+  govukServiceNavigation({
+       navigation: navigation,
+       serviceUrl: config[:tech_docs][:service_link] ,
+       serviceName: config[:tech_docs][:service_name],
+       navigationClasses: config[:tech_docs][:navigationContainerClasses] ? config[:tech_docs][:navigationContainerClasses] : "",
+       classes: config[:tech_docs][:navigationClasses] ? config[:tech_docs][:navigationClasses] : ""
+  })
+%>

@@ -6,6 +6,7 @@ module GovukTechDocs
 
     helpers do
       def warning_text(text)
+        warn("The `warning_text` function will be removed in version 7. You should use the GOV.UK warning text component instead.")
         <<~EOS
         <div class="govuk-warning-text">
           <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
