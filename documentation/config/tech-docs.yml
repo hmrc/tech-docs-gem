@@ -1,0 +1,56 @@
+# Host to use for canonical URL generation (without trailing slash)
+host: https://alphagov.github.io/tech-docs-gem
+
+# Header-related options
+show_govuk_logo: false
+product_name:
+service_name: Tech docs template
+service_link: https://alphagov.github.io/tech-docs-gem
+phase: Beta
+
+
+#These can be used to add custom classes to the GOV.UK header, footer and service navigation components. You can find more detail about these on the component documentation at:
+#https://design-system.service.gov.uk/components/header/
+#https://design-system.service.gov.uk/components/service-navigation/
+#https://design-system.service.gov.uk/components/footer/
+
+headerContainerClasses:
+headerClasses:
+navigationContainerClasses:
+navigationClasses:
+footerContainerClasses:
+footerClasses:
+
+# Links to show on service navigation below header
+header_links:
+  Template: https://github.com/alphagov/tech-docs-template
+  Ruby gem: https://github.com/alphagov/tech-docs-gem
+  Support: /support
+footer_links:
+  Accessibility: /accessibility/
+  
+# Table of contents depth – how many levels to include in the table of contents.
+# If your ToC is too long, reduce this number and we'll only show higher-level
+# headings.
+max_toc_heading_level: 1
+
+# Multi-page options
+multipage_nav: true
+collapsible_nav: true
+
+# Show links to contribute on GitHub
+show_contribution_banner: true
+github_repo: https://github.com/alphagov/tech-docs-gem
+
+# Enable search
+enable_search: true
+
+# Ownership for page reviews
+default_owner_slack: '#gds-technical-writing'
+owner_slack_workspace: gds
+
+redirects:
+  page-expiry.html: configure_project/page_expiry_and_review/#set-review-date-for-pages
+  search.html: configure_project/global_configuration/#enable-search
+  content.html: write_docs/content/#write-your-content
+  create_new_project.html: create_project/create_new_project/#create-a-new-documentation-project

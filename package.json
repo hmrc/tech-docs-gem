@@ -8,12 +8,13 @@
     "test-server": "jasmine-browser-runner serve --config=spec/javascripts/support/jasmine-browser.mjs"
   },
   "dependencies": {
-    "govuk-frontend": "~5.11.0"
+    "govuk-frontend": "6.6.0",
+    "nunjucks": "~3.2.4"
   },
   "devDependencies": {
-    "jasmine-browser-runner": "^2.5.0",
-    "jasmine-core": "^5.5.0",
-    "standard": "^14.3.4"
+    "jasmine-browser-runner": "^5.0.0",
+    "jasmine-core": "^7.0.2",
+    "standard": "^17.0.0"
   },
   "standard": {
     "globals": [

@@ -1,4 +1,175 @@
-## Unreleased
+## Unreleased changes
+
+## 6.6.0
+
+- Use GOV.UK front end to `6.6.0`
+- Fix [spacing issue](https://github.com/alphagov/tech-docs-gem/pull/553) introduced by removing main wrapper
+
+- ** Bump 6.6.0.rc.1.local.tested to full release **
+
+> 6.6.0.rc.1.local.tested
+>
+> - Updated gem packaging to include GOV.UK Frontend, Nunjucks and all required production npm dependencies.  
+> - Excluded development-only npm dependencies from the published gem.  
+> - Updated JavaScript test and lint tasks to install development dependencies explicitly.  
+> - Updated the release workflow to read the gem version without evaluating the gemspec.  
+
+** Includes changes from 6.5.0 **
+
+- **potentially breaking**: `enable_govuk_components` has been removed from the config as these are now required for the header and footer.  If you are using this value for custom code or templates you should address this before updating.
+- added config settings:
+    - `product_name`
+    - `headerContainerClasses`
+    - `headerClasses`
+    - `navigationContainerClasses`
+    - `navigationClasses`
+
+[Check the documentation](https://design-system.service.gov.uk/components/header/) to see if you should add this value into your site.
+
+- updated header and footer layouts to use components
+
+## 6.6.0.rc.1.local.tested
+
+- Updated gem packaging to include GOV.UK Frontend, Nunjucks and all required production npm dependencies.
+- Excluded development-only npm dependencies from the published gem.
+- Updated JavaScript test and lint tasks to install development dependencies explicitly.
+- Updated the release workflow to read the gem version without evaluating the gemspec.
+
+## 6.5.*
+
+Unstable releases due to publishing issues with gem.  We suggest moving straight to 6.6.0.
+
+## 6.5.0
+
+### Changed
+
+- **potentially breaking**: `enable_govuk_components` has been removed from the config as these are now required for the header and footer.  If you are using this value for custom code or templates you should address this before updating.
+- added config settings:
+    - `product_name`
+    - `headerContainerClasses`
+    - `headerClasses`
+    - `navigationContainerClasses`
+    - `navigationClasses`
+
+[Check the documentation](https://design-system.service.gov.uk/components/header/) to see if you should add this value into your site.
+
+- updated header and footer layouts to use components
+
+### Deprecation warning
+
+- `show_govuk_logo:` setting will be removed in v7.x.x in to be replaced by the generic header and custom logo settings
+- `warning_text` custom extension will be removed in v7.x.x.  This was [marked as deprecated on 1st June 2026](https://github.com/alphagov/tech-docs-gem/commit/304230ba9c49759471a9a8f2daa425e37f846364#diff-2a7ef696e418f6044e5b18ae22c9cff4cac18481ae6fd0c1360ef978087b6cc9R8-R9).  You should now [use the GOV.UK warning text component](https://alphagov.github.io/tech-docs-gem/write_docs/content/#use-the-gov-uk-design-system).
+
+
+
+## 6.4.1
+
+- Bugfix: [Issue 283](https://github.com/alphagov/tech-docs-gem/issues/283) - correctly read report issue url (backwards compatible)
+- Update: [Issue 543](https://github.com/alphagov/tech-docs-gem/issues/543) - allow full git urls as well as just repository name for report issue url
+- [PR 542](https://github.com/alphagov/tech-docs-gem/pull/542) to improve vale linter handling and output when using rake task
+
+## 6.4.0.beta
+
+- [Remove govuk wrapper class](https://github.com/alphagov/tech-docs-gem/pull/530) that introduced extra padding 
+- Update[ template html syntax](https://github.com/alphagov/tech-docs-gem/pull/520) to more closely match gov.uk design template
+- bump govuk-frontend from [6.2.0 to 6.3.0](https://github.com/alphagov/tech-docs-gem/pull/517)
+
+## 6.3.0
+
+- Bugfix [issue 258](https://github.com/alphagov/tech-docs-template/issues/258) - page layout structure to remove whitespace on short pages ([pull request 513](https://github.com/alphagov/tech-docs-gem/pull/513))  
+- [6.3.0.beta](#630beta) 
+
+## 6.3.0.beta
+
+- Add `exe/tech_docs_jobs` to allow executable `Rake` commands
+- Add `rake task` for style guide linting
+- Add `lib/tasks/helpers/linter_report.rb` and `lib/tasks/helpers/vale_report.rb` for formatting output
+- Add `.vale.ini` to include [`tech-docs-linter`](https://github.com/alphagov/tech-docs-linter/tree/main#rules) rules
+- Update `README.md`
+
+## 6.2.4
+
+- Support non-JSON response content types in OpenAPI renderer.
+
+## 6.2.3
+
+- [Fix TOC sidebar not scrolling to active item on page load](https://github.com/alphagov/tech-docs-gem/pull/480)
+
+## 6.2.2
+
+- Update [govuk_tech_docs.gemspec](govuk_tech_docs.gemspec) to only run `npm` if `npm` is installed.  Allows gem versions scans to complete properly.
+
+## 6.2.1
+
+- [Fix comments in code blocks being hard to read](https://github.com/alphagov/tech-docs-gem/pull/477) 
+
+## 6.2.0
+
+- Remove support for Ruby 3.2, by updating `required_ruby_version` to  `>= 3.3.0`
+- Unpin ruby gem versions
+- Bump `.nvmrc` to use npm version 22
+- Updates `package.json` and `package-lock.json` to patch security vulnerabilities
+
+## 6.1.0
+
+- [Add custom extensions to render GOV.UK Design System nunjucks components](https://github.com/alphagov/tech-docs-gem/pull/443/changes)
+- [Fix inconsistent active tab behaviour](https://github.com/alphagov/tech-docs-gem/pull/452)
+
+## 6.0.1
+
+- Update version of `openapi3_parser` allowing support for Ruby 4.0.
+
+> Note:
+> openapi3_parser ~> 0.10.1 has a delcares a depndancy on commonmarker >= 1.0
+> commonmarker >= 1.0 declares required_ruby_version >= 3.3.22
+> If you are using an older ruby verion this may cause issues in your environment. We recommend upgrading to a version >= 3.
+
+## 6.0.0.beta
+
+- [Bump Design System to V6](https://github.com/alphagov/tech-docs-gem/pull/442), which brings in:
+  - changes to the colour palette
+  - replacement of the smallest font size, used for smaller screens, with next one up
+  - introduction of service navigation component, with header links moved to it
+  - all changes listed in https://github.com/alphagov/govuk-frontend/releases/tag/v6.0.0
+
+Note: whereas before all tech docs could optionally turn on the new branding, this removes that
+ability, we're marking it as a major bump.
+
+## 5.2.2
+
+- [Unpin middleman](https://github.com/alphagov/tech-docs-gem/pull/457)
+- [Bump jasmine-browser-runner from 2.5.0 to 3.0.0 #450](- https://github.com/alphagov/tech-docs-gem/pull/450)
+- [Bump jasmine-core from 5.5.0 to 5.13.0 #448](https://github.com/alphagov/tech-docs-gem/pull/448)
+- [Ban pre|post-install NPM scripts #453](https://github.com/alphagov/tech-docs-gem/pull/453)
+
+## 5.2.1
+
+- [Add option to not render child resources when creating a table of contents](https://github.com/alphagov/tech-docs-gem/pull/439/changes)
+
+## 5.2.0
+
+### New features
+
+- [Support using Google Tag Manager for Google Analytics 4](https://github.com/alphagov/tech-docs-gem/pull/436)
+
+## 5.1.1
+
+### Fixes
+
+- [Change npm installation method used](https://github.com/alphagov/tech-docs-gem/pull/433)
+
+## 5.1.0
+
+### New features
+
+- [Add GA4 support](https://github.com/alphagov/tech-docs-gem/pull/350)
+
+NB: [Universal Analytics is now gone](https://support.google.com/analytics/answer/11583528?hl=en) so anyone still using the older approach is likely facing broken analytics, or has developed a workaround.
+We'll return at a later date with a major breaking change that deprecates UA code.
+
+### Fixes
+
+- [Fix syntax highlighting by pinning middleman-syntax to v3.6+](https://github.com/alphagov/tech-docs-gem/pull/427)
 
 ## 5.0.2
 
@@ -60,7 +231,7 @@ To use the service_link at the start of the path to the favicon images, you need
 
 - [Allow non-GOV.UK favicon and opengraph assets](https://github.com/alphagov/tech-docs-gem/pull/387)
 
-To use a non-crown assets, you need to 
+To use a non-crown assets, you need to
 - add `favicon.ico`, `favicon.svg` and `opengraph-image.png` to your `source/images` folder.
 - set `show_govuk_logo: false`
 
@@ -137,7 +308,7 @@ You can see more detail about this issue at [#323: Fix XSS vulnerability on sear
 
 There are some steps you should follow as the Technical Documentation Template (TDT) now uses GOV.UK Frontend 4.4.1.
 
-1. Update your documentation site to use the latest template version. You can [follow the TDT guidance on using the latest template version](https://tdt-documentation.london.cloudapps.digital/maintain_project/use_latest_template/).
+1. Update your documentation site to use the latest template version. You can [follow the TDT guidance on using the latest template version](https://alphagov.github.io/tech-docs-gem/maintain_project/use_latest_template/).
 2. Check your documentation site displays correctly. If your site does not display correctly, you can refer to the [GOV.UK Frontend release notes](https://github.com/alphagov/govuk-frontend/releases/) for more information, or [contact the GOV.UK Design System team](https://design-system.service.gov.uk/get-in-touch/).
 
 ### Fixes
@@ -154,26 +325,26 @@ There are some steps you should follow as the Technical Documentation Template (
 
 ### New features
 
-You can now [configure your Tech Docs Template (TDT) to build your documentation site to use relative links to pages and assets](https://tdt-documentation.london.cloudapps.digital/configure_project/global_configuration/#build-your-site-using-relative-links).
+You can now [configure your Tech Docs Template (TDT) to build your documentation site to use relative links to pages and assets](https://alphagov.github.io/tech-docs-gem/configure_project/global_configuration/#build-your-site-using-relative-links).
 
 Thanks [@eddgrant](https://github.com/eddgrant) for contributing this feature and the associated fixes.
 
-This change was introduced in [pull request #291: Support sites deployed on paths other than "/" (by generating relative links)](https://github.com/alphagov/tech-docs-gem/pull/291). 
+This change was introduced in [pull request #291: Support sites deployed on paths other than "/" (by generating relative links)](https://github.com/alphagov/tech-docs-gem/pull/291).
 
 ## 3.1.0
 
 ### New features
 
-There are some steps you should follow as the Technical Documentation Template (TDT) now uses GOV.UK Frontend 4.0.0. 
+There are some steps you should follow as the Technical Documentation Template (TDT) now uses GOV.UK Frontend 4.0.0.
 
-1. Update your documentation site to use the latest template version. You can [follow the TDT guidance on using the latest template version](https://tdt-documentation.london.cloudapps.digital/maintain_project/use_latest_template/).
-2. Check your documentation site displays correctly. If your site does not display correctly, you can refer to the [GOV.UK Frontend 4.0.0 release note](https://github.com/alphagov/govuk-frontend/releases/tag/v4.0.0) for more information. 
+1. Update your documentation site to use the latest template version. You can [follow the TDT guidance on using the latest template version](https://alphagov.github.io/tech-docs-gem/maintain_project/use_latest_template/).
+2. Check your documentation site displays correctly. If your site does not display correctly, you can refer to the [GOV.UK Frontend 4.0.0 release note](https://github.com/alphagov/govuk-frontend/releases/tag/v4.0.0) for more information.
 
 ## 3.0.1
 
 ### Fixes
 
-We’ve made the following fixes to the tech docs gem in [pull request #281: Don't break TOC when OpenAPI description includes headers](https://github.com/alphagov/tech-docs-gem/pull/281): 
+We’ve made the following fixes to the tech docs gem in [pull request #281: Don't break TOC when OpenAPI description includes headers](https://github.com/alphagov/tech-docs-gem/pull/281):
 
 * we now render OpenAPI Markdown with the same Markdown renderer as other documents
 * table of contents (TOC) uses `TechDocsHTMLRenderer` to render the headings with IDs
@@ -375,7 +546,7 @@ Fixes bug where search results disappear when opening results in a new tab, maki
 
 Adds a `show_expiry` config option to allow you to choose whether to show the review due date and expired banner from your pages. Find out more about the [page expiry and review feature][expiry].
 
-[expiry]: https://tdt-documentation.london.cloudapps.digital/page-expiry.html#page-expiry-and-review
+[expiry]: https://alphagov.github.io/tech-docs-gem/page-expiry.html#page-expiry-and-review
 
 ## 1.8.1
 
